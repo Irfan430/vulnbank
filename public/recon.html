@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>চ্যালেঞ্জ ৫ - লুকানো পৃষ্ঠা আবিষ্কার | VulnBank</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="warning-banner">
+    ⚠️ শুধু শেখার জন্য — কখনো অন্যের সিস্টেমে ব্যবহার করবেন না
+  </div>
+
+  <header>
+    <h1>VulnBank</h1>
+    <p>চ্যালেঞ্জ ৫: লুকানো পৃষ্ঠা আবিষ্কার</p>
+  </header>
+
+  <div class="container">
+    <a href="/" class="back-button">← হোম পৃষ্ঠায় ফিরুন</a>
+
+    <div class="challenge-page">
+      <h2>চ্যালেঞ্জ ৫: লুকানো পৃষ্ঠা আবিষ্কার (Recon)</h2>
+
+      <h3>দুর্বলতা বর্ণনা</h3>
+      <p>
+        অনেক ওয়েবসাইট <code>robots.txt</code> ফাইল ব্যবহার করে সার্চ ইঞ্জিন বটকে নির্দিষ্ট পৃষ্ঠা 
+        ক্রল করতে বলে। তবে এই ফাইলটি সর্বজনীনভাবে অ্যাক্সেসযোগ্য এবং আক্রমণকারীরা এটি ব্যবহার করে 
+        লুকানো বা সংবেদনশীল পৃষ্ঠাগুলি আবিষ্কার করতে পারে।
+      </p>
+
+      <h3>লক্ষ্য</h3>
+      <p>
+        <code>robots.txt</code> ফাইল পড়ুন এবং লুকানো পৃষ্ঠাগুলি খুঁজে বের করুন। 
+        তারপর <code>/admin</code> পৃষ্ঠায় অ্যাক্সেস করুন।
+      </p>
+
+      <div class="hint-box">
+        <strong>💡 ইঙ্গিত:</strong> <code>/robots.txt</code> ফাইলটি পড়ুন এবং <code>Disallow:</code> লাইনগুলি খুঁজুন।
+      </div>
+
+      <button id="readRobotsBtn" style="
+        background-color: #bb00ff;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        margin: 20px 0;
+      " onmouseover="this.style.backgroundColor='#dd22ff'" onmouseout="this.style.backgroundColor='#bb00ff'">
+        robots.txt পড়ুন
+      </button>
+
+      <button id="accessAdminBtn" style="
+        background-color: #00d4ff;
+        color: #0a0e1a;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 4px;
+        font-weight: bold;
+        cursor: pointer;
+        font-family: 'Rajdhani', sans-serif;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        margin: 20px 0;
+        margin-left: 10px;
+      " onmouseover="this.style.backgroundColor='#00ff88'" onmouseout="this.style.backgroundColor='#00d4ff'">
+        /admin অ্যাক্সেস করুন
+      </button>
+
+      <div id="output"></div>
+
+      <h3>সুরক্ষা ব্যবস্থা</h3>
+      <div class="defense-box">
+        <strong>✓ সমাধান:</strong>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+          <li><strong>robots.txt সঠিকভাবে ব্যবহার করুন:</strong> সংবেদনশীল পৃষ্ঠা তালিকা করবেন না</li>
+          <li><strong>অ্যাক্সেস নিয়ন্ত্রণ:</strong> robots.txt এর উপর নির্ভর করবেন না, প্রকৃত অ্যাক্সেস নিয়ন্ত্রণ প্রয়োগ করুন</li>
+          <li><strong>লুকানো পৃষ্ঠা সুরক্ষিত করুন:</strong> প্রশাসক পৃষ্ঠাগুলিতে প্রমাণীকরণ প্রয়োজন করুন</li>
+          <li><strong>ডিরেক্টরি তালিকা অক্ষম করুন:</strong> ওয়েব সার্ভার ডিরেক্টরি তালিকা করতে দেবেন না</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>VulnBank v1.0 | শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে</p>
+  </footer>
+
+  <script>
+    document.getElementById('readRobotsBtn').addEventListener('click', async () => {
+      const outputDiv = document.getElementById('output');
+
+      try {
+        const response = await fetch('/robots.txt');
+        const text = await response.text();
+
+        let html = '<h3>robots.txt ফাইল:</h3>';
+        html += `
+          <div class="terminal-output">
+            ${text.split('\n').map(line => `${line}<br>`).join('')}
+          </div>
+        `;
+
+        html += '<p style="margin-top: 20px; color: #ffaa00;"><strong>💡 লক্ষ্য পৃষ্ঠা খুঁজে পেয়েছেন?</strong> এখন /admin পৃষ্ঠায় অ্যাক্সেস করার চেষ্টা করুন।</p>';
+
+        outputDiv.innerHTML = html;
+      } catch (error) {
+        outputDiv.innerHTML = `<div style="color: #ff3366;">ত্রুটি: ${error.message}</div>`;
+      }
+    });
+
+    document.getElementById('accessAdminBtn').addEventListener('click', async () => {
+      const outputDiv = document.getElementById('output');
+
+      try {
+        const response = await fetch('/admin');
+        const data = await response.json();
+
+        let html = '<h3>প্রশাসক প্যানেল:</h3>';
+
+        if (data.success) {
+          html += `
+            <div style="background-color: rgba(0, 255, 136, 0.1); border: 1px solid #00ff88; padding: 20px; border-radius: 4px; margin: 20px 0;">
+              <p style="color: #00ff88; font-size: 16px; font-weight: bold;">✓ ${data.message}</p>
+              <p>${data.warning}</p>
+            </div>
+          `;
+
+          if (data.flag) {
+            html += `<div class="flag">🚩 ${data.flag}</div>`;
+          }
+        }
+
+        outputDiv.innerHTML = html;
+      } catch (error) {
+        outputDiv.innerHTML = `<div style="color: #ff3366;">ত্রুটি: ${error.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

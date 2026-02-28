@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>চ্যালেঞ্জ ৬ - XSS | VulnBank</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="warning-banner">
+    ⚠️ শুধু শেখার জন্য — কখনো অন্যের সিস্টেমে ব্যবহার করবেন না
+  </div>
+
+  <header>
+    <h1>VulnBank</h1>
+    <p>চ্যালেঞ্জ ৬: XSS (ক্রস-সাইট স্ক্রিপ্টিং)</p>
+  </header>
+
+  <div class="container">
+    <a href="/" class="back-button">← হোম পৃষ্ঠায় ফিরুন</a>
+
+    <div class="challenge-page">
+      <h2>চ্যালেঞ্জ ৬: XSS (Cross-Site Scripting)</h2>
+
+      <h3>দুর্বলতা বর্ণনা</h3>
+      <p>
+        XSS একটি নিরাপত্তা দুর্বলতা যেখানে আক্রমণকারী ওয়েবপৃষ্ঠায় ক্ষতিকর JavaScript কোড ইনজেক্ট করতে পারে। 
+        যখন অন্য ব্যবহারকারীরা সেই পৃষ্ঠা পরিদর্শন করে, তখন ইনজেক্ট করা কোড তাদের ব্রাউজারে চলে। 
+        এটি সেশন চুরি, ম্যালওয়্যার বিতরণ বা অন্যান্য আক্রমণের জন্য ব্যবহার করা যেতে পারে।
+      </p>
+
+      <h3>লক্ষ্য</h3>
+      <p>
+        নীচের মন্তব্য ফর্মে একটি JavaScript পেলোড ইনজেক্ট করুন। 
+        মন্তব্য পৃষ্ঠায় সংরক্ষিত হয় এবং পরবর্তী পৃষ্ঠা লোডে চলে।
+      </p>
+
+      <div class="hint-box">
+        <strong>💡 ইঙ্গিট:</strong> এই পেলোড চেষ্টা করুন: <code>&lt;script&gt;alert('XSS')&lt;/script&gt;</code>
+      </div>
+
+      <form id="commentForm">
+        <label for="authorInput">লেখক নাম:</label>
+        <input 
+          type="text" 
+          id="authorInput" 
+          name="author" 
+          placeholder="আপনার নাম"
+          required
+        >
+
+        <label for="commentInput">মন্তব্য:</label>
+        <textarea 
+          id="commentInput" 
+          name="comment" 
+          placeholder="আপনার মন্তব্য লিখুন... (XSS পেলোড চেষ্টা করুন)"
+          rows="5"
+          required
+        ></textarea>
+
+        <button type="submit">মন্তব্য পোস্ট করুন</button>
+      </form>
+
+      <div id="output"></div>
+
+      <div id="commentsSection" class="comments-section">
+        <h3>সমস্ত মন্তব্য:</h3>
+        <div id="commentsList"></div>
+      </div>
+
+      <h3>সুরক্ষা ব্যবস্থা</h3>
+      <div class="defense-box">
+        <strong>✓ সমাধান:</strong>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+          <li><strong>ইনপুট স্যানিটাইজেশন:</strong> সমস্ত ব্যবহারকারীর ইনপুট পরিষ্কার করুন</li>
+          <li><strong>আউটপুট এনকোডিং:</strong> HTML এন্টিটি এনকোড করুন (e.g., &lt; হয়ে &amp;lt;)</li>
+          <li><strong>Content Security Policy (CSP):</strong> CSP হেডার ব্যবহার করুন</li>
+          <li><strong>DOMPurify লাইব্রেরি:</strong> JavaScript দিয়ে HTML পরিষ্কার করুন</li>
+          <li><strong>টেমপ্লেট ইঞ্জিন:</strong> স্বয়ংক্রিয় এনকোডিং সহ টেমপ্লেট ইঞ্জিন ব্যবহার করুন</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>VulnBank v1.0 | শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে</p>
+  </footer>
+
+  <script>
+    // Load existing comments on page load
+    async function loadComments() {
+      try {
+        const response = await fetch('/comment/comments');
+        const data = await response.json();
+        const commentsList = document.getElementById('commentsList');
+
+        if (data.comments && data.comments.length > 0) {
+          commentsList.innerHTML = data.comments.map(comment => `
+            <div class="comment-item">
+              <div class="comment-author">${comment.author}</div>
+              <div class="comment-text">${comment.text}</div>
+            </div>
+          `).join('');
+        } else {
+          commentsList.innerHTML = '<p style="color: #b0b0b0;">কোন মন্তব্য নেই</p>';
+        }
+      } catch (error) {
+        console.error('Error loading comments:', error);
+      }
+    }
+
+    // Load comments on page load
+    loadComments();
+
+    // Handle comment submission
+    document.getElementById('commentForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const author = document.getElementById('authorInput').value;
+      const text = document.getElementById('commentInput').value;
+      const outputDiv = document.getElementById('output');
+
+      try {
+        const response = await fetch('/comment', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ author, text }),
+        });
+
+        const data = await response.json();
+
+        let html = '<h3>মন্তব্য পোস্ট করা হয়েছে:</h3>';
+
+        if (data.success) {
+          html += `
+            <div style="background-color: rgba(0, 255, 136, 0.1); border: 1px solid #00ff88; padding: 20px; border-radius: 4px; margin: 20px 0;">
+              <p style="color: #00ff88;">✓ ${data.message}</p>
+            </div>
+          `;
+
+          if (data.flag) {
+            html += `<div class="flag">🚩 ${data.flag}</div>`;
+          }
+
+          // Clear form
+          document.getElementById('commentForm').reset();
+
+          // Reload comments
+          setTimeout(loadComments, 500);
+        } else {
+          html += `<div style="color: #ff3366;">✗ ${data.message}</div>`;
+        }
+
+        outputDiv.innerHTML = html;
+      } catch (error) {
+        outputDiv.innerHTML = `<div style="color: #ff3366;">ত্রুটি: ${error.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

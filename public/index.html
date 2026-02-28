@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VulnBank - সাইবার নিরাপত্তা শেখার প্ল্যাটফর্ম</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="warning-banner">
+    ⚠️ শুধু শেখার জন্য — কখনো অন্যের সিস্টেমে ব্যবহার করবেন না
+  </div>
+
+  <header>
+    <h1>VulnBank</h1>
+    <p>সাইবার নিরাপত্তা শেখার জন্য ইচ্ছাকৃত দুর্বল ওয়েব অ্যাপ্লিকেশন</p>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-number">6</div>
+        <div class="stat-label">দুর্বলতা</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">6</div>
+        <div class="stat-label">ফ্ল্যাগ</div>
+      </div>
+      <div class="stat">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">শেখার সুযোগ</div>
+      </div>
+    </div>
+
+    <div class="challenge-grid">
+      <!-- Challenge 1: SQL Injection -->
+      <div class="challenge-card sqli" onclick="window.location.href='/search.html'">
+        <div class="challenge-number">1</div>
+        <span class="difficulty-badge difficulty-medium">মাঝারি</span>
+        <h3>SQL ইনজেকশন</h3>
+        <p>ডাটাবেস কোয়েরি ম্যানিপুলেশন করে অননুমোদিত তথ্য অ্যাক্সেস করুন</p>
+        <div class="challenge-url">GET /api/search?name=</div>
+      </div>
+
+      <!-- Challenge 2: IDOR -->
+      <div class="challenge-card idor" onclick="window.location.href='/balance.html'">
+        <div class="challenge-number">2</div>
+        <span class="difficulty-badge difficulty-easy">সহজ</span>
+        <h3>IDOR (অননুমোদিত অ্যাক্সেস)</h3>
+        <p>অন্যান্য ব্যবহারকারীর অ্যাকাউন্ট অ্যাক্সেস করুন সরাসরি ID পরিবর্তন করে</p>
+        <div class="challenge-url">GET /api/balance?id=</div>
+      </div>
+
+      <!-- Challenge 3: Brute Force -->
+      <div class="challenge-card brute" onclick="window.location.href='/login.html'">
+        <div class="challenge-number">3</div>
+        <span class="difficulty-badge difficulty-medium">মাঝারি</span>
+        <h3>ব্রুট ফোর্স অ্যাটাক</h3>
+        <p>কোন রেট লিমিটিং ছাড়াই পাসওয়ার্ড অনুমান করুন</p>
+        <div class="challenge-url">POST /auth/login</div>
+      </div>
+
+      <!-- Challenge 4: Sensitive Data Exposure -->
+      <div class="challenge-card exposure" onclick="window.location.href='/users.html'">
+        <div class="challenge-number">4</div>
+        <span class="difficulty-badge difficulty-easy">সহজ</span>
+        <h3>সংবেদনশীল তথ্য প্রকাশ</h3>
+        <p>সমস্ত ব্যবহারকারীর তথ্য এবং পাসওয়ার্ড সরাসরি অ্যাক্সেস করুন</p>
+        <div class="challenge-url">GET /api/users</div>
+      </div>
+
+      <!-- Challenge 5: Hidden Pages / Recon -->
+      <div class="challenge-card hidden" onclick="window.location.href='/recon.html'">
+        <div class="challenge-number">5</div>
+        <span class="difficulty-badge difficulty-easy">সহজ</span>
+        <h3>লুকানো পৃষ্ঠা আবিষ্কার</h3>
+        <p>robots.txt থেকে লুকানো পৃষ্ঠা খুঁজে বের করুন এবং অ্যাক্সেস করুন</p>
+        <div class="challenge-url">GET /robots.txt</div>
+      </div>
+
+      <!-- Challenge 6: XSS -->
+      <div class="challenge-card xss" onclick="window.location.href='/comment.html'">
+        <div class="challenge-number">6</div>
+        <span class="difficulty-badge difficulty-medium">মাঝারি</span>
+        <h3>XSS (ক্রস-সাইট স্ক্রিপ্টিং)</h3>
+        <p>মন্তব্য ক্ষেত্রে JavaScript কোড ইনজেক্ট করুন</p>
+        <div class="challenge-url">POST /comment</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>VulnBank v1.0 | শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে | কখনো বাস্তব সিস্টেমে ব্যবহার করবেন না</p>
+  </footer>
+
+  <script>
+    // Simple page navigation
+    console.log("VulnBank loaded - Choose a challenge to begin!");
+  </script>
+</body>
+</html>

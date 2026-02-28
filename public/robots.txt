@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin
+Disallow: /api/users
+Disallow: /backup
+Disallow: /secret
+
+# This file is intentionally vulnerable for learning purposes
+# In a real application, never list sensitive paths here

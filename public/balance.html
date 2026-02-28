@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>চ্যালেঞ্জ ২ - IDOR | VulnBank</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="warning-banner">
+    ⚠️ শুধু শেখার জন্য — কখনো অন্যের সিস্টেমে ব্যবহার করবেন না
+  </div>
+
+  <header>
+    <h1>VulnBank</h1>
+    <p>চ্যালেঞ্জ ২: IDOR (অননুমোদিত অ্যাক্সেস)</p>
+  </header>
+
+  <div class="container">
+    <a href="/" class="back-button">← হোম পৃষ্ঠায় ফিরুন</a>
+
+    <div class="challenge-page">
+      <h2>চ্যালেঞ্জ ২: IDOR (Insecure Direct Object Reference)</h2>
+
+      <h3>দুর্বলতা বর্ণনা</h3>
+      <p>
+        IDOR একটি অ্যাক্সেস কন্ট্রোল দুর্বলতা যেখানে একজন ব্যবহারকারী সরাসরি অন্য ব্যবহারকারীর 
+        সংস্থানগুলি অ্যাক্সেস করতে পারে শুধুমাত্র URL বা API প্যারামিটারে একটি ID পরিবর্তন করে। 
+        এটি ঘটে যখন অ্যাপ্লিকেশন অনুরোধকারীর অনুমতি যাচাই করে না।
+      </p>
+
+      <h3>লক্ষ্য</h3>
+      <p>
+        নীচের ফর্মে বিভিন্ন ব্যবহারকারী ID ব্যবহার করে অন্যান্য ব্যবহারকারীর অ্যাকাউন্ট ব্যালেন্স দেখুন।
+      </p>
+
+      <div class="hint-box">
+        <strong>💡 ইঙ্গিত:</strong> ID 1 থেকে শুরু করুন এবং 2, 3 ইত্যাদি চেষ্টা করুন।
+      </div>
+
+      <form id="balanceForm">
+        <label for="userIdInput">ব্যবহারকারী ID:</label>
+        <input 
+          type="number" 
+          id="userIdInput" 
+          name="id" 
+          placeholder="1, 2, 3..."
+          min="1"
+          required
+        >
+        <button type="submit">ব্যালেন্স দেখুন</button>
+      </form>
+
+      <div id="output"></div>
+
+      <h3>সুরক্ষা ব্যবস্থা</h3>
+      <div class="defense-box">
+        <strong>✓ সমাধান:</strong>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+          <li><strong>অনুমতি যাচাইকরণ:</strong> প্রতিটি অনুরোধে ব্যবহারকারীর অনুমতি পরীক্ষা করুন</li>
+          <li><strong>সেশন ভিত্তিক অ্যাক্সেস:</strong> লগইন করা ব্যবহারকারীর নিজের ডেটা শুধুমাত্র অ্যাক্সেস করতে দিন</li>
+          <li><strong>ইউইডি ব্যবহার করুন:</strong> অনুমানযোগ্য ID এর পরিবর্তে UUID ব্যবহার করুন</li>
+          <li><strong>API স্তরের নিয়ন্ত্রণ:</strong> ডাটাবেস স্তরে অ্যাক্সেস নিয়ন্ত্রণ প্রয়োগ করুন</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>VulnBank v1.0 | শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে</p>
+  </footer>
+
+  <script>
+    document.getElementById('balanceForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = document.getElementById('userIdInput').value;
+      const outputDiv = document.getElementById('output');
+
+      try {
+        const response = await fetch(`/api/balance?id=${userId}`);
+        const data = await response.json();
+
+        let html = '<h3>ফলাফল:</h3>';
+
+        if (data.success) {
+          html += `
+            <div class="terminal-output">
+              <strong>${data.message}</strong>
+            </div>
+            <div style="background-color: #1a1f2e; border: 1px solid #00d4ff; padding: 20px; border-radius: 4px; margin: 20px 0;">
+              <p><strong>ব্যবহারকারী নাম:</strong> ${data.user.username}</p>
+              <p><strong>ব্যবহারকারী ID:</strong> ${data.user.id}</p>
+              <p><strong style="color: #ffaa00;">ব্যালেন্স:</strong> <span style="color: #00ff88; font-size: 24px;">৳${data.user.balance.toLocaleString('bn-BD')}</span></p>
+            </div>
+          `;
+
+          if (data.flag) {
+            html += `<div class="flag">🚩 ${data.flag}</div>`;
+          }
+        } else {
+          html += `<div style="color: #ff3366;">${data.message}</div>`;
+        }
+
+        outputDiv.innerHTML = html;
+      } catch (error) {
+        outputDiv.innerHTML = `<div style="color: #ff3366;">ত্রুটি: ${error.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

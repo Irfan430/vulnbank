@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>চ্যালেঞ্জ ৩ - ব্রুট ফোর্স | VulnBank</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="warning-banner">
+    ⚠️ শুধু শেখার জন্য — কখনো অন্যের সিস্টেমে ব্যবহার করবেন না
+  </div>
+
+  <header>
+    <h1>VulnBank</h1>
+    <p>চ্যালেঞ্জ ৩: ব্রুট ফোর্স অ্যাটাক</p>
+  </header>
+
+  <div class="container">
+    <a href="/" class="back-button">← হোম পৃষ্ঠায় ফিরুন</a>
+
+    <div class="challenge-page">
+      <h2>চ্যালেঞ্জ ৩: ব্রুট ফোর্স অ্যাটাক</h2>
+
+      <h3>দুর্বলতা বর্ণনা</h3>
+      <p>
+        ব্রুট ফোর্স অ্যাটাক এমন একটি পদ্ধতি যেখানে আক্রমণকারী সঠিক পাসওয়ার্ড খুঁজে পেতে 
+        অসংখ্য লগইন প্রচেষ্টা করে। এই দুর্বলতা তখন বিদ্যমান থাকে যখন অ্যাপ্লিকেশন 
+        রেট লিমিটিং বা অ্যাকাউন্ট লকআউট ব্যবস্থা প্রয়োগ করে না।
+      </p>
+
+      <h3>লক্ষ্য</h3>
+      <p>
+        নীচের লগইন ফর্মে অ্যাডমিন অ্যাকাউন্টে প্রবেশ করুন। কোন রেট লিমিটিং নেই, 
+        তাই আপনি যতবার চান চেষ্টা করতে পারেন।
+      </p>
+
+      <div class="hint-box">
+        <strong>💡 ইঙ্গিত:</strong> অ্যাডমিন ব্যবহারকারীনাম: <code>admin</code> | পাসওয়ার্ড: <code>admin123</code>
+      </div>
+
+      <form id="loginForm">
+        <label for="usernameInput">ব্যবহারকারীনাম:</label>
+        <input 
+          type="text" 
+          id="usernameInput" 
+          name="username" 
+          placeholder="admin"
+          required
+        >
+
+        <label for="passwordInput">পাসওয়ার্ড:</label>
+        <input 
+          type="password" 
+          id="passwordInput" 
+          name="password" 
+          placeholder="পাসওয়ার্ড"
+          required
+        >
+
+        <button type="submit">লগইন করুন</button>
+      </form>
+
+      <div id="attemptCounter" class="attempt-counter" style="display: none;">
+        প্রচেষ্টা: <span id="attemptCount">0</span>
+      </div>
+
+      <div id="output"></div>
+
+      <h3>সুরক্ষা ব্যবস্থা</h3>
+      <div class="defense-box">
+        <strong>✓ সমাধান:</strong>
+        <ul style="margin-left: 20px; margin-top: 10px;">
+          <li><strong>রেট লিমিটিং:</strong> প্রতি IP/ব্যবহারকারী প্রতি মিনিটে লগইন প্রচেষ্টা সীমিত করুন</li>
+          <li><strong>অ্যাকাউন্ট লকআউট:</strong> একাধিক ব্যর্থ প্রচেষ্টার পরে অ্যাকাউন্ট লক করুন</li>
+          <li><strong>CAPTCHA:</strong> সন্দেহজনক কার্যকলাপের পরে CAPTCHA যোগ করুন</li>
+          <li><strong>শক্তিশালী পাসওয়ার্ড নীতি:</strong> জটিল পাসওয়ার্ড প্রয়োজন করুন</li>
+          <li><strong>মাল্টি-ফ্যাক্টর অথেন্টিকেশন:</strong> 2FA/MFA প্রয়োগ করুন</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>VulnBank v1.0 | শুধুমাত্র শিক্ষামূলক উদ্দেশ্যে</p>
+  </footer>
+
+  <script>
+    let attemptCount = 0;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('usernameInput').value;
+      const password = document.getElementById('passwordInput').value;
+      const outputDiv = document.getElementById('output');
+      const attemptCounter = document.getElementById('attemptCounter');
+      const attemptCountSpan = document.getElementById('attemptCount');
+
+      attemptCount++;
+      attemptCounter.style.display = 'block';
+      attemptCountSpan.textContent = attemptCount;
+
+      try {
+        const response = await fetch('/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await response.json();
+
+        let html = '<h3>লগইন ফলাফল:</h3>';
+
+        if (data.success) {
+          html += `
+            <div style="background-color: rgba(0, 255, 136, 0.1); border: 1px solid #00ff88; padding: 20px; border-radius: 4px; margin: 20px 0;">
+              <p style="color: #00ff88; font-size: 18px; font-weight: bold;">✓ ${data.message}</p>
+              <p><strong>ব্যবহারকারী:</strong> ${data.user.username}</p>
+              <p><strong>ভূমিকা:</strong> ${data.user.role}</p>
+              <p><strong>মোট প্রচেষ্টা:</strong> ${data.attempts}</p>
+            </div>
+          `;
+
+          if (data.flag) {
+            html += `<div class="flag">🚩 ${data.flag}</div>`;
+          }
+        } else {
+          html += `
+            <div style="background-color: rgba(255, 51, 102, 0.1); border: 1px solid #ff3366; padding: 20px; border-radius: 4px; margin: 20px 0;">
+              <p style="color: #ff3366;">✗ ${data.message}</p>
+              <p><strong>প্রচেষ্টা:</strong> ${data.attempts}</p>
+            </div>
+          `;
+        }
+
+        outputDiv.innerHTML = html;
+      } catch (error) {
+        outputDiv.innerHTML = `<div style="color: #ff3366;">ত্রুটি: ${error.message}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>
